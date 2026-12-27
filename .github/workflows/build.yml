@@ -1,0 +1,23 @@
+name: Build Windows EXE
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: pyinstaller --noconfirm --clean --onefile --windowed --name MovieMind --add-data "assets;assets" run.py
+      - name: Start the EXE once
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\MovieMind.exe -ArgumentList "--self-test" -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "EXE did not exit" }
+          if ($p.ExitCode -ne 0) { throw "EXE failed with exit code $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MovieMind-windows
+          path: dist/MovieMind.exe
