@@ -1,9 +1,9 @@
 # Test report
 
 ## Run on Linux, Python 3.13
-`python -m pytest -q`: 46 passed, 1 skipped in 0.12s
+`python -m pytest -q`: 48 passed, 1 skipped in 0.19s
 
-Covered with a simulated TMDB and real temporary files: filename cleaning (English and Persian), recursive MP4/MKV scanning, nested roots, link skipping, genre folder names, preview changes nothing, moving, rerun safety, conflicts (before and after preview, and duplicates in one batch), changed files, cross-drive and permission errors (simulated), ignore and manual match, low confidence, Persian folders with English fallback, CSV, retries, rate limit, bad responses, cache expiry.
+Covered with a simulated TMDB and real temporary files: subtitle moving, cover saving, filename cleaning (English and Persian), recursive MP4/MKV scanning, nested roots, link skipping, genre folder names, preview changes nothing, moving, rerun safety, conflicts (before and after preview, and duplicates in one batch), changed files, cross-drive and permission errors (simulated), ignore and manual match, low confidence, Persian folders with English fallback, CSV, retries, rate limit, bad responses, cache expiry.
 
 The interface code was also reviewed by reading it; problems found were fixed.
 

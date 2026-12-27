@@ -48,13 +48,15 @@ Commercial use of TMDB data needs a separate agreement with TMDB. For attributio
 ## Rules
 - Genres are ordered by their English names, also when folder names are Persian.
 - Folders are created inside the selected root. With nested selections, the nearest root wins.
+- `Name.srt` and `Name.fa.srt` / `Name.en.srt` (and similar) move with `Name.mkv`.
+- The TMDB cover is saved as `Name.jpg` beside each moved movie; an existing image is never overwritten.
 - Files are renamed, never copied. Cross-drive moves fail instead of copying.
 - Existing files are never overwritten.
 - Symlinks and junctions are skipped.
 - TV episodes (S01E02) are left as Unknown.
 
 ## Limitations
-- **Subtitle and poster files are not moved.** A `.srt` next to a movie stays in the old folder, so players will no longer find it automatically.
+- Only `.srt` subtitles are moved. Existing images are not moved.
 - There is no undo button.
 - Browse adds one folder at a time.
 - No automatic update check.

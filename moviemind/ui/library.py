@@ -235,7 +235,8 @@ class LibraryPage(QWidget):
                                     f"Planned: {len(states)}\nMoved: {states.count(Status.MOVED)}\n"
                                     f"Skipped/conflicts: {states.count(Status.SKIPPED) + states.count(Status.CONFLICT)}\n"
                                     f"Errors: {states.count(Status.ERROR)}\n"
-                                    f"Not attempted: {states.count(Status.READY)}")
+                                    f"Not attempted: {states.count(Status.READY)}\n"
+                                    f"With warnings: {sum(i.status == Status.MOVED and bool(i.message) for i in self.moving)}")
         else:
             self.replan()
 
@@ -312,7 +313,7 @@ class LibraryPage(QWidget):
         items = self.ready()
         if items and PreviewDialog(items, True, self).exec():
             self.moving = items
-            self._start(MoveWorker(items, self.db, self), "Done")
+            self._start(MoveWorker(items, self.db, self.client, self), "Done")
 
     def export(self):
         path, _ = QFileDialog.getSaveFileName(self, "Export report", "moviemind-report.csv", "CSV (*.csv)")

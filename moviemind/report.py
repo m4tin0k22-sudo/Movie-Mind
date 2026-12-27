@@ -5,7 +5,7 @@ from pathlib import Path
 from .models import Item
 
 HEADERS = ["Original filename", "Original path", "Title", "Original title", "Year", "Genres",
-           "Destination", "Confidence", "Status", "Note", "TMDB ID"]
+           "Destination", "Confidence", "Status", "Note", "TMDB ID", "Subtitles"]
 
 
 def _safe(value) -> str:
@@ -23,4 +23,4 @@ def export_csv(items: list[Item], path: Path | str) -> None:
             writer.writerow([_safe(v) for v in (
                 i.file.path.name, i.file.path, m.title if m else "", m.original_title if m else "",
                 m.year if m else "", ", ".join(m.genres_en) if m else "", i.destination or "",
-                f"{i.confidence}%" if m else "", i.status.value, i.message, m.id if m else "")])
+                f"{i.confidence}%" if m else "", i.status.value, i.message, m.id if m else "", ", ".join(s.name for s in i.subtitles))])

@@ -167,3 +167,25 @@ def test_csv(tmp_path, client, db):
 
 def test_folder_name_sanitised():
     assert organizer.folder_name(["Thriller", "Action", "Sci/Fi"]) == "Action + Sci-Fi + Thriller"
+
+
+def test_subtitles_follow_and_cover_saved(tmp_path, client, db):
+    make(tmp_path, "Heat.1995.mkv", "Heat.1995.srt", "Heat.1995.fa.srt", "Heat.1995.2.srt", "other.srt")
+    item = run([tmp_path], client, db)[0]
+    assert [s.name for s in item.subtitles] == ["Heat.1995.fa.srt", "Heat.1995.srt"]
+    organizer.move(item)
+    organizer.save_poster(item, b"jpg")
+    organizer.save_poster(item, b"second")
+    folder = "Action + Crime + Thriller/"
+    assert files(tmp_path) == [folder + "Heat.1995.fa.srt", folder + "Heat.1995.jpg",
+                               folder + "Heat.1995.mkv", folder + "Heat.1995.srt",
+                               "Heat.1995.2.srt", "other.srt"]
+    assert item.destination.with_suffix(".jpg").read_bytes() == b"jpg"
+
+
+def test_existing_subtitle_blocks_the_move(tmp_path, client, db):
+    make(tmp_path, "Heat.1995.mkv", "Heat.1995.srt", "Action + Crime + Thriller/Heat.1995.srt")
+    item = next(i for i in run([tmp_path], client, db) if i.file.path.parent == tmp_path)
+    assert item.status == Status.CONFLICT
+    organizer.move(item)
+    assert (tmp_path / "Heat.1995.mkv").exists() and (tmp_path / "Heat.1995.srt").exists()

@@ -91,9 +91,10 @@ class IdentifyWorker(Worker):
 
 
 class MoveWorker(Worker):
-    def __init__(self, items, db, parent=None):
+    def __init__(self, items, db, client, parent=None):
         super().__init__(parent)
-        self.items, self.db = items, db
+        self.items, self.db, self.client = items, db, client
+        client.cancel = self.cancel
 
     def work(self):
         total = len(self.items)
@@ -105,9 +106,19 @@ class MoveWorker(Worker):
             organizer.move(item)
             if item.status == Status.MOVED:
                 self.db.move_decision(old, path_key(item.destination))
+                self._cover(item)
             self.item_ready.emit(item)
             self.progress.emit(done, total)
         return None
+
+    def _cover(self, item):
+        if not item.movie or not item.movie.poster_path:
+            return
+        try:
+            organizer.save_poster(item, self.client.poster(item.movie.poster_path, "w500"))
+        except (TMDBError, OSError) as error:
+            item.message = (item.message + " Cover not downloaded.").strip()
+            log.warning("Cover unavailable for %s: %s", item.destination, error)
 
 
 class CallWorker(Worker):

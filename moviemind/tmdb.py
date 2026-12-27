@@ -14,7 +14,7 @@ from .database import Database
 
 log = logging.getLogger(__name__)
 API = "https://api.themoviedb.org/3"
-IMAGES = "https://image.tmdb.org/t/p/w185"
+IMAGES = "https://image.tmdb.org/t/p"
 _ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF]")
 
 
@@ -145,9 +145,9 @@ class TMDBClient:
             genres_local=[names_local.get(g["id"]) or g["name"] for g in genres],
         )
 
-    def poster(self, poster_path: str) -> bytes:
+    def poster(self, poster_path: str, size: str = "w185") -> bytes:
         try:
-            with self._open(urllib.request.Request(IMAGES + poster_path), timeout=15) as response:
+            with self._open(urllib.request.Request(f"{IMAGES}/{size}{poster_path}"), timeout=15) as response:
                 return response.read()
         except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
             raise NetworkError(f"Poster download failed: {error}") from None

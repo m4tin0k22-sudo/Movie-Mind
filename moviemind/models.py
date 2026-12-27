@@ -1,5 +1,5 @@
 """Data shared between the core and the interface."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
@@ -32,3 +32,4 @@ class Item:
     message: str = ""
     destination: Path | None = None
     approved: bool = False  # the user confirmed or chose this match
+    subtitles: list[Path] = field(default_factory=list)  # .srt files that move with the movie

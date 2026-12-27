@@ -14,13 +14,20 @@ class PreviewDialog(QDialog):
         self.setWindowTitle("Confirm moves" if confirm else "Preview changes")
         self.resize(900, 500)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(f"{len(items)} file(s) will be moved. Nothing is copied or overwritten."))
-        table = QTableWidget(len(items), 2)
+        layout.addWidget(QLabel(f"{len(items)} movie(s) will be moved with their subtitles. Nothing is copied or overwritten."))
+        rows = []
+        for item in items:
+            folder = item.destination.parent
+            rows.append((item.file.path, item.destination))
+            rows += [(s, folder / s.name) for s in item.subtitles]
+            if item.movie and item.movie.poster_path:
+                rows.append(("Cover from TMDB (kept if one exists)", item.destination.with_suffix(".jpg")))
+        table = QTableWidget(len(rows), 2)
         table.setHorizontalHeaderLabels(["From", "To"])
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        for row, item in enumerate(items):
-            for column, path in enumerate((item.file.path, item.destination)):
+        for row, pair in enumerate(rows):
+            for column, path in enumerate(pair):
                 cell = QTableWidgetItem(str(path))
                 cell.setToolTip(str(path))
                 table.setItem(row, column, cell)
