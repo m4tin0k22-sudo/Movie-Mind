@@ -52,7 +52,7 @@ def test_links_not_followed(tmp_path):
     assert [f.path.name for f in scan([tmp_path / "root"])[0]] == ["b.mkv"]
 
 
-def test_genre_combinations_and_rerun(tmp_path, client, db):
+def test_primary_genre_and_rerun(tmp_path, client, db):
     make(tmp_path, "Night.Raid.2019.mkv", "x/Heat.1995.1080p.mp4", "Love Story (2001).mkv")
     items = run([tmp_path], client, db)
     before = files(tmp_path)
@@ -61,9 +61,9 @@ def test_genre_combinations_and_rerun(tmp_path, client, db):
     for item in items:
         organizer.move(item)
     assert files(tmp_path) == [
-        "Action + Crime + Thriller/Heat.1995.1080p.mp4",
-        "Action + Horror/Night.Raid.2019.mkv",
-        "Drama + Romance/Love Story (2001).mkv",
+        "Action/Heat.1995.1080p.mp4",
+        "Action/Night.Raid.2019.mkv",
+        "Romance/Love Story (2001).mkv",
     ]
     again = run([tmp_path], client, db)
     assert [i.status for i in again] == [Status.ORGANIZED] * 3
@@ -71,7 +71,7 @@ def test_genre_combinations_and_rerun(tmp_path, client, db):
 
 def test_never_overwrites(tmp_path, client, db):
     make(tmp_path, "Heat.1995.mkv")
-    target = tmp_path / "Action + Crime + Thriller" / "HEAT.1995.MKV"
+    target = tmp_path / "Action" / "HEAT.1995.MKV"
     make(tmp_path, target.relative_to(tmp_path).as_posix())
     items = run([tmp_path], client, db)
     loose = next(i for i in items if i.file.path.parent == tmp_path)
@@ -151,7 +151,7 @@ def test_wrong_year_needs_review(tmp_path, client, db):
 def test_persian_folders_and_fallback(tmp_path, client, db):
     make(tmp_path, "فیلم‌ها/Heat.1995.mkv")
     item = run([tmp_path], client, db, "fa", "fa")[0]
-    assert item.destination.parent.name == "اکشن + جنایی + هیجان‌انگیز"
+    assert item.destination.parent.name == "اکشن"
     assert item.movie.title == "Heat" and item.movie.overview == "Overview"
     organizer.move(item)
     assert item.status == Status.MOVED
@@ -165,8 +165,9 @@ def test_csv(tmp_path, client, db):
     assert rows[1][0] == "'=cmd.mkv"
 
 
-def test_folder_name_sanitised():
-    assert organizer.folder_name(["Thriller", "Action", "Sci/Fi"]) == "Action + Sci-Fi + Thriller"
+def test_folder_name_uses_first_genre_and_is_sanitised():
+    assert organizer.folder_name(["Drama", "Action"]) == "Drama"
+    assert organizer.folder_name(["Sci/Fi"]) == "Sci-Fi"
 
 
 def test_subtitles_follow_and_cover_saved(tmp_path, client, db):
@@ -176,7 +177,7 @@ def test_subtitles_follow_and_cover_saved(tmp_path, client, db):
     organizer.move(item)
     organizer.save_poster(item, b"jpg")
     organizer.save_poster(item, b"second")
-    folder = "Action + Crime + Thriller/"
+    folder = "Action/"
     assert files(tmp_path) == [folder + "Heat.1995.fa.srt", folder + "Heat.1995.jpg",
                                folder + "Heat.1995.mkv", folder + "Heat.1995.srt",
                                "Heat.1995.2.srt", "other.srt"]
@@ -184,7 +185,7 @@ def test_subtitles_follow_and_cover_saved(tmp_path, client, db):
 
 
 def test_existing_subtitle_blocks_the_move(tmp_path, client, db):
-    make(tmp_path, "Heat.1995.mkv", "Heat.1995.srt", "Action + Crime + Thriller/Heat.1995.srt")
+    make(tmp_path, "Heat.1995.mkv", "Heat.1995.srt", "Action/Heat.1995.srt")
     item = next(i for i in run([tmp_path], client, db) if i.file.path.parent == tmp_path)
     assert item.status == Status.CONFLICT
     organizer.move(item)

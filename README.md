@@ -1,6 +1,6 @@
-# MovieMind 1.0.0
+# MovieMind 1.1.0
 
-Sorts your MP4 and MKV movies into folders named after their complete TMDB genre combination, for example `Action + Crime + Thriller`.
+Sorts your MP4 and MKV movies into folders named after their main genre (the first one TMDB lists), for example `Action` or `Drama`.
 
 ## Build the EXE
 
@@ -46,7 +46,7 @@ Commercial use of TMDB data needs a separate agreement with TMDB. For attributio
 4. **Export CSV** saves the report. Export after moving to keep a record of old and new paths.
 
 ## Rules
-- Genres are ordered by their English names, also when folder names are Persian.
+- Each movie goes to one folder: the first genre in TMDB's list.
 - Folders are created inside the selected root. With nested selections, the nearest root wins.
 - `Name.srt` and `Name.fa.srt` / `Name.en.srt` (and similar) move with `Name.mkv`.
 - The TMDB cover is saved as `Name.jpg` beside each moved movie; an existing image is never overwritten.

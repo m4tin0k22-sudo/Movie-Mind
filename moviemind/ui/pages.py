@@ -177,10 +177,13 @@ def settings_page(window):
 
 def about_page(asset_dir):
     page, body = _page("About", f"MovieMind version {__version__}")
-    text = QLabel("Organises your movies into folders by their complete TMDB genre combination.\n\n"
+    text = QLabel("Organises your movies into folders by their main TMDB genre.\n\n"
                   "This product uses the TMDB API but is not endorsed or certified by TMDB.\n\n"
                   "Updates are not checked automatically.")
     text.setWordWrap(True)
+    creator = QLabel("سازنده: ماهان گیم\nCreated by MATin")
+    creator.setStyleSheet("color: #39ff88; font-size: 14pt; font-weight: 600;")
+    body.addWidget(creator)
     body.addWidget(text)
     logo_file = asset_dir / "tmdb_logo.png"
     if logo_file.exists():

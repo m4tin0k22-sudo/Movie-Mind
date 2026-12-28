@@ -39,5 +39,5 @@ def test_scan_and_organize(tmp_path, db, client, monkeypatch):
     monkeypatch.setattr(QMessageBox, "information", lambda *a: None)
     page.organize()
     wait(app, page)
-    assert (movies / "Action + Crime + Thriller" / "Heat.1995.mkv").exists()
+    assert (movies / "Action" / "Heat.1995.mkv").exists()
     window.close()

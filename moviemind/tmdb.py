@@ -129,7 +129,7 @@ class TMDBClient:
         english = self._get(f"/movie/{movie_id}", {"language": "en-US"})
         local = self._get(f"/movie/{movie_id}", {"language": "fa-IR"}) if language == "fa" else english
         names_local = {g["id"]: g["name"] for g in local.get("genres", [])}
-        genres = sorted(english.get("genres", []), key=lambda g: g["name"].casefold())
+        genres = english.get("genres", [])  # keep TMDB order: the first is the primary genre
         title = local.get("title") or ""
         if language == "fa" and not _ARABIC_SCRIPT.search(title):
             title = ""  # TMDB returns the original title when no translation exists

@@ -9,7 +9,6 @@ from .models import Item, Status
 from .scanner import is_link, path_key
 
 log = logging.getLogger(__name__)
-SEPARATOR = " + "
 MIN_SCORE_UNKNOWN = 40
 _LANGUAGE_TAGS = {"fa", "fas", "per", "farsi", "persian", "en", "eng", "english", "ar", "ara",
                   "forced", "sdh", "hi", "cc", "فارسی"}
@@ -35,15 +34,13 @@ def find_subtitles(video: Path) -> list[Path]:
     return found
 
 
-def folder_name(genres: list[str], order: list[str] | None = None) -> str:
-    """All genres, ordered alphabetically by their English name."""
-    pairs = zip(order or genres, genres)
-    names = []
-    for _, name in sorted(pairs, key=lambda p: p[0].casefold()):
+def folder_name(genres: list[str]) -> str:
+    """The primary genre only: the first one TMDB lists for the movie."""
+    for name in genres:
         safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", name).strip(" .")
-        if safe and safe not in names:
-            names.append(safe)
-    return SEPARATOR.join(names)
+        if safe:
+            return safe
+    return ""
 
 
 def _exists(destination: Path) -> bool:
@@ -70,7 +67,7 @@ def plan(items: list[Item], folder_language: str, min_confidence: int) -> None:
             item.status, item.message = Status.NO_GENRES, "TMDB lists no genres for this movie"
             continue
         names = movie.genres_local if folder_language == "fa" else movie.genres_en
-        folder = item.file.root / folder_name(names, movie.genres_en)
+        folder = item.file.root / folder_name(names)
         item.destination = folder / item.file.path.name
         if path_key(item.file.path) == path_key(item.destination):
             item.status = Status.ORGANIZED
